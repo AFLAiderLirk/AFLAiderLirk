@@ -6,7 +6,7 @@
 
 ## Profile
 
-Information Security student at **Novgorod State University** and cybersecurity student at **School 21**. I have hands-on educational experience with Linux services, network protocols, PCAP investigations, threat detection, firewall policies, and VPN configuration. I write small security-related tools in Python and work on personal C++ and Java projects.
+Studied Information Security at **Novgorod State University** (degree not completed) and practice cybersecurity at **School 21**. I have hands-on educational experience with Linux services, network protocols, PCAP investigations, threat detection, firewall policies, and VPN configuration. I write small security-related tools in Python and work on personal C++ and Java projects.
 
 **Several completed School 21 cybersecurity projects have been accepted** (author-confirmed). The original submissions and assessed repositories are **private on GitLab**; my GitHub presents **independent descriptions of work and skills**, not school source material or solutions.
 
@@ -18,6 +18,7 @@ Information Security student at **Novgorod State University** and cybersecurity 
 - **Traffic analysis:** Wireshark, tshark, tcpdump, Scapy, PCAP investigation, TLS handshake and DNS-tunneling indicators.
 - **Threat detection:** YARA, Suricata, MITRE ATT&CK, IDS/IPS fundamentals, version-based exposure research (FOFA/CVE), PyMongo and mitmproxy.
 - **Secure networks:** pfSense, IPsec/IKEv2 site-to-site VPN, OpenVPN, HTTPS/TLS, PKI, Easy-RSA and certificates, firewall policies and time-based access rules.
+- **Physical / infrastructure security:** physical threat assessment, access control, server-room protection, power resilience, intrusion and environmental monitoring, organizational controls.
 - **Other tools:** Git/GitLab/GitHub, VirtualBox, Maven, Webots, Minecraft Paper API.
 
 ## School 21 · practical cybersecurity projects
@@ -56,6 +57,8 @@ Information Security student at **Novgorod State University** and cybersecurity 
 - **CbS15 — Information Security Legislation.** Analyzed practical cases involving Russian critical information infrastructure regulations, mapped scenarios to legal requirements, reviewed Russian and international security standards, and determined information-system protection levels and classes. **Accepted after review.**
 - **CbS16 — Information Security Project Lifecycle.** Defined the security-assessment scope of a data-center/network topology, prepared a website threat model and user documentation, and documented AI-assisted drafting, review, and corrections. **Accepted after review.**
 
+- **CbS17 — Physical Security (School 21):** assessed physical threats to IT infrastructure and designed protective measures for a server-room case, producing a justified 12-item equipment list. Covered physical access control, intrusion and environmental monitoring, equipment protection, power resilience and organizational security measures. **Accepted after review (author-confirmed).**
+
 These are educational exercises and **do not imply production experience**. School 21 acceptance applies to the completed assessed project areas reported above; no acceptance is claimed for every separate training scenario.
 
 ## Personal development projects
@@ -76,7 +79,7 @@ Additional personal C++ projects exist but are not currently published.
 
 ## Education and languages
 
-- **Novgorod State University** — Information Security student.
+- **Novgorod State University** — Information Security, incomplete higher education.
 - **School 21** — practical cybersecurity training.
 - **English:** B2 (self-reported), technical documentation.
 
