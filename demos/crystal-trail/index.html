@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crystal Trail — игровой прототип</title><style>
+*{box-sizing:border-box}body{margin:0;background:#09121e;color:#eef6ff;font:15px system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center}main{width:min(100%,420px);padding:12px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}h1{font-size:21px;margin:0;letter-spacing:-.7px}small{color:#8fa9c1}.tag{color:#81e7c6;font-size:10px;letter-spacing:1.6px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.stat{background:#142538;border:1px solid #24415a;border-radius:12px;padding:8px}.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.bar{height:6px;background:#1f354a;border-radius:9px;overflow:hidden;margin-bottom:8px}.bar div{height:100%;background:#76e5ba;width:0}.arena{position:relative;overflow:hidden;border:1px solid #335875;border-radius:16px;background:#142b36}canvas{display:block;width:100%;height:auto;max-height:49dvh;object-fit:contain;touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:25px;background:#09121edf;gap:12px}.overlay[hidden]{display:none}.overlay h2{margin:0;font-size:30px}.overlay p{margin:0;color:#a8bed2;line-height:1.5}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.buttons button{min-height:45px;padding:7px}.move{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}button{border:1px solid #3b5f75;background:#1b3447;color:#fff;border-radius:10px;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;padding:11px}button:disabled{opacity:.42;cursor:default}.primary{background:#7de6bd;color:#10271e;border:0}.notice{font-size:12px;color:#b8d2e8;min-height:18px;margin:8px 0 0}footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:#8fa9c1}footer button{font-size:11px;padding:5px 8px}button:focus-visible{outline:2px solid #f8ca77;outline-offset:2px}@media (min-height:850px){canvas{max-height:58dvh}}
+</style></head><body><main>
+<header><div><div class="tag">PLAYABLE PROTOTYPE / 01</div><h1>Crystal Trail</h1></div><small>Аркада · RPG</small></header>
+<div class="stats"><div class="stat"><small>УРОВЕНЬ</small><b id="level">1</b></div><div class="stat"><small>ОЧКИ</small><b id="score">0</b></div><div class="stat"><small>ЗДОРОВЬЕ</small><b id="hp">3 / 3</b></div></div><div class="bar" role="progressbar" aria-label="Опыт"><div id="xp"></div></div>
+<div class="arena"><canvas id="game" width="360" height="600" aria-label="Игровая арена с тремя дорожками"></canvas><div class="overlay" id="overlay"><h2 id="heading">Путь героя</h2><p id="description">Собирай кристаллы, уклоняйся от преград и открывай новые умения с каждым уровнем.</p><button class="primary" id="start">Начать забег</button></div></div>
+<div class="buttons"><button id="attack" disabled>Удар · ур. 2</button><button id="dash" disabled>Рывок · ур. 3</button><button id="shield" disabled>Щит · ур. 4</button></div><div class="move"><button id="left">← Влево</button><button id="right">Вправо →</button></div>
+<p class="notice" id="notice">Клавиши ← → / A D, пробел, E, Q. На телефоне — кнопки или свайп.</p><footer><span id="best">Рекорд: 0</span><button id="reset">Сбросить прогресс</button></footer>
+</main><script>
+"use strict";
+function createRun(profile, random=Math.random) {
+  const s={level:Math.max(1,Math.min(50,profile.level||1)),xp:Math.max(0,profile.xp||0),best:profile.best||0,score:0,coins:0,hp:3,lane:1,items:[],time:0,spawn:0.6,dash:0,dashCd:0,shield:0,shieldCd:0,attackCd:0,over:false,notice:'Собирай кристаллы и избегай препятствий',noticeTime:4};
+  const need=()=>s.level*6;
+  function award(n){s.xp+=n;while(s.xp>=need()&&s.level<50){s.xp-=need();s.level++;s.notice=({2:'Открыт удар!',3:'Открыт рывок!',4:'Открыт щит!',5:'Открыты элитные враги!'})[s.level]||'Уровень '+s.level;s.noticeTime=3;}if(s.level===50)s.xp=Math.min(s.xp,need());}
+  function move(delta){if(!s.over)s.lane=Math.max(0,Math.min(2,s.lane+delta));}
+  function ability(kind){
+    if(s.over)return false;
+    if(kind==='attack'&&s.level>=2&&s.attackCd===0){s.attackCd=1.4;let hit=false;for(const it of s.items){if(it.lane===s.lane&&it.y>=260&&it.y<520&&['enemy','elite'].includes(it.type)&&!it.done){it.done=true;award(it.type==='elite'?5:3);s.score+=it.type==='elite'?60:30;hit=true;}}s.notice=hit?'Враг повержен':'Удар';s.noticeTime=1;return true;}
+    if(kind==='dash'&&s.level>=3&&s.dashCd===0){s.dash=1.2;s.dashCd=6;return true;}
+    if(kind==='shield'&&s.level>=4&&s.shieldCd===0){s.shield=3;s.shieldCd=10;return true;}
+    return false;
+  }
+  function step(dt){
+    if(s.over)return;
+    dt=Math.max(0,Math.min(.1,dt));s.time+=dt;
+    for(const k of ['dash','dashCd','shield','shieldCd','attackCd','noticeTime'])s[k]=Math.max(0,s[k]-dt);
+    s.spawn-=dt;
+    if(s.spawn<=0){const lane=Math.floor(random()*3),r=random();const type=r<.61?'gem':r<.79?'rock':s.level>=5&&r>.95?'elite':s.level>=2?'enemy':'rock';s.items.push({lane,type,y:-25,done:false});s.spawn=Math.max(.46,.93-s.level*.025);}
+    const speed=145+Math.min(s.level,12)*9+(s.dash>0?105:0);
+    for(const it of s.items){const before=it.y;it.y+=dt*speed;if(!it.done&&before<480&&it.y>=480&&it.lane===s.lane){it.done=true;if(it.type==='gem'){s.coins++;s.score+=10;award(1);}else if(s.dash>0||s.shield>0){s.score+=15;award(1);}else{s.hp--;s.notice='Потеряно здоровье';s.noticeTime=1.3;if(s.hp<=0){s.hp=0;s.over=true;break;}}}}
+    s.items=s.items.filter(i=>!i.done&&i.y<620);s.best=Math.max(s.best,s.score);
+  }
+  function snapshot(){return {level:s.level,xp:s.xp,best:s.best};}
+  return {s,need,award,move,ability,step,snapshot};
+}
+const $=id=>document.getElementById(id), ctx=$('game').getContext('2d'), key='crystal-trail-save-v1';
+function load(){try{const p=JSON.parse(localStorage.getItem(key)||'{}');return {level:Number.isFinite(p.level)?p.level:1,xp:Number.isFinite(p.xp)?p.xp:0,best:Number.isFinite(p.best)?p.best:0};}catch{return {};}}
+let run=createRun(load()), active=false, last=performance.now(),saveAt=0, finger=null, visualLane=1;
+function persist(){try{localStorage.setItem(key,JSON.stringify(run.snapshot()));}catch{}}
+function start(){run=createRun(run.snapshot());visualLane=1;active=true;$('overlay').hidden=true;last=performance.now();saveAt=0;}
+function action(k){if(active)run.ability(k);}
+function move(d){if(active)run.move(d);}
+$('start').onclick=start;$('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);['attack','dash','shield'].forEach(k=>$(k).onclick=()=>action(k));
+$('reset').onclick=()=>{if(confirm('Сбросить уровень и рекорд?')){active=false;run=createRun({});persist();$('heading').textContent='Путь героя';$('description').textContent='Прогресс сброшен. Начни новый забег.';$('overlay').hidden=false;}};
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','a','d','e','q','A','D','E','Q'].includes(e.key))e.preventDefault();if(e.repeat)return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')move(-1);if(k==='arrowright'||k==='d')move(1);if(k===' ')action('attack');if(k==='e')action('dash');if(k==='q')action('shield');});
+$('game').addEventListener('pointerdown',e=>{finger=e.clientX;$('game').setPointerCapture(e.pointerId);});$('game').addEventListener('pointerup',e=>{if(finger===null)return;const d=e.clientX-finger;finger=null;if(Math.abs(d)>14)move(Math.sign(d));else {const r=$('game').getBoundingClientRect();const lane=Math.min(2,Math.max(0,Math.floor((e.clientX-r.left)/r.width*3)));if(active)run.move(lane-run.s.lane);}});$('game').addEventListener('pointercancel',()=>finger=null);
+addEventListener('pagehide',persist);
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
+function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
+function draw(dt){const s=run.s;const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#1c4550');g.addColorStop(1,'#0e212c');ctx.fillStyle=g;ctx.fillRect(0,0,360,600);
+for(let i=0;i<3;i++){ctx.fillStyle=i%2?'#25444b':'#2c4e51';ctx.fillRect(24+i*104,0,102,600);}
+ctx.strokeStyle='#6f9d9366';ctx.setLineDash([14,18]);ctx.lineDashOffset=-s.time*175;for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(24+i*104,0);ctx.lineTo(24+i*104,600);ctx.stroke();}ctx.setLineDash([]);
+for(let i=0;i<11;i++){let y=((i*71+s.time*120)%780)-80;for(const x of [9,350]){poly([[x-12,y+15],[x,y-12],[x+11,y+15]],'#3c7268');circle(x,y+17,3,'#79c1a0');}}
+for(const it of s.items){const x=76+104*it.lane,y=it.y;ctx.fillStyle='#06131a66';ctx.beginPath();ctx.ellipse(x,y+12,19,7,0,0,Math.PI*2);ctx.fill();if(it.type==='gem'){poly([[x,y-18],[x+13,y-4],[x,y+15],[x-13,y-4]],'#8ff5d0','#d3ffed');poly([[x,y-18],[x+13,y-4],[x,y+2]],'#d9fff0');}else if(it.type==='rock'){poly([[x-22,y+12],[x-15,y-13],[x+8,y-18],[x+22,y+10]],'#8a9ba8','#b9c9cd');poly([[x-15,y-13],[x+8,y-18],[x+3,y+4]],'#c5ced0');}else{const elite=it.type==='elite';circle(x,y,elite?24:18,elite?'#dca664':'#bb727c');circle(x-6,y-3,3,'#251824');circle(x+6,y-3,3,'#251824');poly([[x-13,y-12],[x-20,y-25],[x-4,y-15]],'#eec6a6');poly([[x+13,y-12],[x+20,y-25],[x+4,y-15]],'#eec6a6');}}
+visualLane+=(s.lane-visualLane)*Math.min(1,dt*14);const x=76+104*visualLane,y=480;
+if(s.dash>0)for(let i=0;i<4;i++)circle(x,y+22+i*12,12-i*2,'#90f7d566');
+if(s.shield>0){ctx.strokeStyle='#80deff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,30,0,Math.PI*2);ctx.stroke();}
+ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y+18,18,8,0,0,Math.PI*2);ctx.fill();poly([[x-17,y+14],[x-10,y-9],[x+10,y-9],[x+17,y+14]],'#e1a95e','#f7d99a');circle(x,y-13,12,'#e5e8e8');circle(x-4,y-13,2,'#253744');circle(x+4,y-13,2,'#253744');poly([[x+17,y-5],[x+23,y-34],[x+27,y-6]],'#a4e7f7','#ebfdff');
+if(s.attackCd>1.1){ctx.strokeStyle='#f9e6a3';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y-20,31,Math.PI,2*Math.PI);ctx.stroke();}
+}
+function ui(){const s=run.s;$('level').textContent=s.level;$('score').textContent=s.score;$('hp').textContent=s.hp+' / 3';$('xp').style.width=Math.min(100,s.xp/run.need()*100)+'%';$('best').textContent='Рекорд: '+s.best;for(const [k,l,t] of [['attack',2,'Удар'],['dash',3,'Рывок'],['shield',4,'Щит']]){const cd=s[k+'Cd'];$(k).disabled=!active||s.level<l||cd>0;$(k).textContent=s.level<l?t+' · ур. '+l:cd>0?t+' '+cd.toFixed(1)+'с':t;}if(active)$('notice').textContent=s.noticeTime>0?s.notice:'Кристаллы: '+s.coins+' · Опыт: '+s.xp+'/'+run.need();}
+function frame(now){const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;if(active){run.step(dt);if(run.s.time-saveAt>1){saveAt=run.s.time;persist();}if(run.s.over){active=false;persist();$('heading').textContent='Забег окончен';$('description').textContent='Очки: '+run.s.score+' · Уровень: '+run.s.level+'. Прогресс сохранён в этом браузере.';$('start').textContent='Ещё раз';$('overlay').hidden=false;}}draw(dt);ui();requestAnimationFrame(frame);}requestAnimationFrame(frame);
+</script></body></html>
