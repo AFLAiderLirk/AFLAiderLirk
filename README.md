@@ -46,6 +46,11 @@ Practical topics include:
 
 Original assignments and submitted files remain in private School 21 GitLab repositories; these are high-level descriptions only.
 
+
+### Playable game prototype
+
+[**Crystal Trail — browser progression demo**](demos/crystal-trail/) — original AI-assisted HTML5 Canvas runner with level-based ability unlocks, combat, and local saves. Experimental browser prototype, not a finished mobile game.
+
 ### Personal development projects
 
 | Project | What I built / explored | Scope |
